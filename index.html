@@ -1,0 +1,3614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Grille d'évaluation pour le passage devant le jury REMN 2025. Évaluez les candidats avec des critères clairs et générez des rapports PDF détaillés.">
+    <meta name="author" content="Jean-Claude Lugo, formateur et expert Aduino, chez MODE 83">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
+
+    <title>Grille d'évaluation REMN 2025 - Passage devant le jury</title>
+    
+    <!-- Bootstrap 5.3.0 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- jsPDF et html2canvas pour la génération PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* ========================================
+           BARRE DE DÉFILEMENT PERSONNALISÉE CHROME
+           Avec toutes les couleurs de la page
+        ======================================== */
+        
+        /* Animation du gradient avec toutes les couleurs */
+        @keyframes scrollbarGradient {
+            0% {
+                background: linear-gradient(180deg, 
+                    #2563eb 0%,    /* Bleu primaire */
+                    #667eea 20%,   /* Violet du fond */
+                    #764ba2 40%,   /* Violet foncé */
+                    #10b981 60%,   /* Vert succès */
+                    #f59e0b 80%,   /* Jaune warning */
+                    #ef4444 100%   /* Rouge erreur */
+                );
+            }
+            25% {
+                background: linear-gradient(180deg,
+                    #10b981 0%,
+                    #2563eb 20%,
+                    #667eea 40%,
+                    #764ba2 60%,
+                    #f59e0b 80%,
+                    #ef4444 100%
+                );
+            }
+            50% {
+                background: linear-gradient(180deg,
+                    #f59e0b 0%,
+                    #10b981 20%,
+                    #2563eb 40%,
+                    #667eea 60%,
+                    #764ba2 80%,
+                    #ef4444 100%
+                );
+            }
+            75% {
+                background: linear-gradient(180deg,
+                    #ef4444 0%,
+                    #f59e0b 20%,
+                    #10b981 40%,
+                    #2563eb 60%,
+                    #667eea 80%,
+                    #764ba2 100%
+                );
+            }
+            100% {
+                background: linear-gradient(180deg,
+                    #2563eb 0%,
+                    #667eea 20%,
+                    #764ba2 40%,
+                    #10b981 60%,
+                    #f59e0b 80%,
+                    #ef4444 100%
+                );
+            }
+        }
+        
+        /* Animation de pulsation */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scaleX(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scaleX(1.1);
+                opacity: 0.8;
+            }
+        }
+        
+        /* Animation de brillance */
+        @keyframes shine {
+            0% {
+                box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.3),
+                            0 0 20px rgba(37, 99, 235, 0.5);
+            }
+            50% {
+                box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.6),
+                            0 0 40px rgba(16, 185, 129, 0.8);
+            }
+            100% {
+                box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.3),
+                            0 0 20px rgba(239, 68, 68, 0.5);
+            }
+        }
+        
+        /* Largeur de la scrollbar */
+        ::-webkit-scrollbar {
+            width: 18px;
+        }
+        
+        /* Track (fond de la barre) */
+        ::-webkit-scrollbar-track {
+            background: linear-gradient(180deg, 
+                rgba(102, 126, 234, 0.2) 0%,
+                rgba(118, 75, 162, 0.2) 50%,
+                rgba(37, 99, 235, 0.2) 100%
+            );
+            border-radius: 10px;
+            margin: 5px 0;
+            border: 2px solid rgba(37, 99, 235, 0.1);
+        }
+        
+        /* Thumb (barre de défilement) */
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, 
+                #2563eb 0%,
+                #667eea 20%,
+                #764ba2 40%,
+                #10b981 60%,
+                #f59e0b 80%,
+                #ef4444 100%
+            );
+            border-radius: 10px;
+            border: 3px solid transparent;
+            background-clip: padding-box;
+            animation: scrollbarGradient 8s ease infinite, 
+                       shine 3s ease-in-out infinite;
+            transition: all 0.3s ease;
+            height: 40px;
+        }
+        
+        /* Thumb au survol */
+        ::-webkit-scrollbar-thumb:hover {
+            animation: scrollbarGradient 4s ease infinite,
+                       pulse 1s ease-in-out infinite,
+                       shine 1.5s ease-in-out infinite;
+            transform: scale(1.05);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(37, 99, 235, 0.8),
+                        0 0 50px rgba(16, 185, 129, 0.6),
+                        inset 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Thumb actif (pendant le défilement) */
+        ::-webkit-scrollbar-thumb:active {
+            animation: scrollbarGradient 2s ease infinite,
+                       pulse 0.5s ease-in-out infinite;
+            box-shadow: 0 0 50px rgba(245, 158, 11, 1),
+                        0 0 70px rgba(239, 68, 68, 0.8),
+                        inset 0 0 30px rgba(255, 255, 255, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* Boutons haut et bas (optionnel) */
+        ::-webkit-scrollbar-button {
+            display: none;
+        }
+        
+        /* Coins de la scrollbar */
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+        /* ========================================
+           BARRE DE DÉFILEMENT PERSONNALISÉE CHROME
+           Avec toutes les couleurs de la page
+        ======================================== */
+        :root {
+            --primary-color: #00979D;
+            --secondary-color: #FF6B6B;
+            --accent-color: #4ECDC4;
+            --dark-bg: #1a1a2e;
+            --light-bg: #f8f9fa;
+            --text-dark: #2d3436;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, #ffffff, #f0f4f8);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--gradient-1);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+        
+        /* Info candidat */
+        .candidate-info {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            color: var(--success-color);
+            font-weight: bold;
+            
+        }
+        
+        .candidate-info h3 {
+            color: var(--success-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            
+        }
+        
+        .candidate-info .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        /* Navigation */
+        .nav-categories {
+            background: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .nav-categories .nav-link {
+            color: var(--text-dark);
+            font-weight: 600;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            margin: 0 0.3rem;
+        }
+        
+        .nav-categories .nav-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .nav-categories .nav-link.active {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Section Header */
+        .section-header {
+            margin: 3rem 0 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .section-header h2 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .section-header .icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        /* Evaluation Card */
+        .eval-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border-left: 5px solid #e9ecef;
+        }
+        
+        .eval-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .eval-card.evaluated {
+            border-left-color: var(--success-color);
+        }
+        
+        .eval-header {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .question-number {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .question-text {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .eval-body {
+            padding: 2rem;
+        }
+        
+        /* Rating System */
+        .rating-options {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .rating-option {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .rating-option input[type="radio"] {
+            display: none;
+        }
+        
+        .rating-label {
+            display: block;
+            padding: 1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .rating-label:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .rating-option input[type="radio"]:checked + .rating-label {
+            border-color: var(--success-color);
+            background: var(--success-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .rating-label.excellent {
+            border-color: #28a745;
+        }
+        
+        .rating-label.good {
+            border-color: #17a2b8;
+        }
+        
+        .rating-label.satisfactory {
+            border-color: #ffc107;
+        }
+        
+        .rating-label.insufficient {
+            border-color: #dc3545;
+        }
+        
+        .rating-option input[type="radio"]:checked + .rating-label.excellent {
+            background: #28a745;
+        }
+        
+        .rating-option input[type="radio"]:checked + .rating-label.good {
+            background: #17a2b8;
+        }
+        
+        .rating-option input[type="radio"]:checked + .rating-label.satisfactory {
+            background: #ffc107;
+            color: var(--text-dark);
+        }
+        
+        .rating-option input[type="radio"]:checked + .rating-label.insufficient {
+            background: #dc3545;
+        }
+        
+        /* Comments */
+        .comments-section {
+            margin-top: 1rem;
+        }
+        
+        .comments-section textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            resize: vertical;
+            min-height: 80px;
+            transition: all 0.3s ease;
+        }
+        
+        .comments-section textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 151, 157, 0.25);
+        }
+        
+        /* Statistics Dashboard */
+        .stats-dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Global Appreciation */
+        .global-appreciation {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .global-appreciation:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .appreciation-content {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            color: white;
+        }
+        
+        .appreciation-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+        
+        .appreciation-details {
+            flex: 1;
+        }
+        
+        .appreciation-details h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+        
+        .appreciation-score {
+            margin-bottom: 1rem;
+        }
+        
+        .appreciation-score .score-value {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        
+        .appreciation-score .score-max {
+            font-size: 1.5rem;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+        
+        .appreciation-label {
+            margin-bottom: 0.5rem;
+        }
+        
+        .appreciation-label .badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .appreciation-label .badge.excellent {
+            background: #28a745;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .appreciation-label .badge.good {
+            background: #17a2b8;
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
+        }
+        
+        .appreciation-label .badge.insufficient {
+            background: #ffc107;
+            color: #333;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+        }
+        
+        .appreciation-label .badge.non-acquis {
+            background: #dc3545;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        }
+        
+        .appreciation-description {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Remplacer les lignes 610-619 par : */
+
+.stat-card .label {
+    font-size: 0.9rem;
+    color: #495057; /* Gris plus foncé au lieu de #6c757d */
+    font-weight: 600;
+}
+
+.stat-card.excellent { color: #1e7e34; }
+.stat-card.good { color: #117a8b; }
+.stat-card.satisfactory { color: #856404; } /* Important : même couleur que insufficient */
+.stat-card.insufficient { color: #bd2130; }
+        
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 2rem 0;
+        }
+        
+        /* Action Buttons */
+        .action-buttons-fixed {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 999;
+        }
+        
+        .action-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: var(--gradient-1);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .action-btn.generate-pdf {
+            width: auto;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: var(--gradient-2);
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress {
+            height: 30px;
+            border-radius: 15px;
+            overflow: visible;
+        }
+        
+        .progress-bar {
+            background: var(--gradient-1);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: width 0.5s ease;
+        }
+        
+        /* Evaluation Scale Info */
+        .evaluation-scale-info {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .evaluation-scale-info h5 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .scale-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .scale-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border-left: 4px solid;
+            background: var(--light-bg);
+            transition: all 0.3s ease;
+        }
+        
+        .scale-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scale-item.excellent {
+            border-left-color: #28a745;
+            background: rgba(40, 167, 69, 0.05);
+        }
+        
+        .scale-item.good {
+            border-left-color: #17a2b8;
+            background: rgba(23, 162, 184, 0.05);
+        }
+        
+        .scale-item.insufficient {
+            border-left-color: #ffc107;
+            background: rgba(255, 193, 7, 0.05);
+        }
+        
+        .scale-item.non-acquis {
+            border-left-color: #dc3545;
+            background: rgba(220, 53, 69, 0.05);
+        }
+        
+        .scale-range {
+            font-weight: 700;
+            font-size: 1.1rem;
+            min-width: 60px;
+        }
+        
+        /* Remplacer les lignes 759-773 par : */
+
+.scale-item.excellent .scale-range {
+    color: #1e7e34; /* Vert plus foncé - Ratio: 6.1:1 ✓ */
+}
+
+.scale-item.good .scale-range {
+    color: #117a8b; /* Cyan plus foncé - Ratio: 5.9:1 ✓ */
+}
+
+.scale-item.insufficient .scale-range {
+    color: #856404; /* Brun-doré foncé - Ratio: 6.8:1 ✓ */
+}
+
+.scale-item.non-acquis .scale-range {
+    color: #bd2130; /* Rouge plus foncé - Ratio: 8.5:1 ✓ */
+}
+        
+        .scale-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: 4rem;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .eval-card {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Print Styles */
+        @media print {
+            .nav-categories,
+            .action-buttons-fixed,
+            .rating-options,
+            .comments-section,
+            .no-print {
+                display: none !important;
+            }
+            
+            .eval-card {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #dee2e6;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .rating-options {
+                flex-direction: column;
+            }
+            
+            .rating-option {
+                min-width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons-fixed {
+                bottom: 1rem;
+                right: 1rem;
+            }
+            
+            .appreciation-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .appreciation-score .score-value {
+                font-size: 2.5rem;
+            }
+            
+            .appreciation-details h4 {
+                font-size: 1.1rem;
+            }
+            
+            .scale-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .scale-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+            
+            .scale-range {
+                min-width: auto;
+            }
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* ========================================
+           BOUTON RETOUR HAUT DE PAGE - EFFET ASCENSEUR PREMIUM
+        ======================================== */
+        
+        /* Animation de l'ascenseur qui monte */
+        @keyframes elevatorUp {
+            0% {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Animation des portes qui s'ouvrent */
+        @keyframes doorOpen {
+            0% {
+                transform: scaleX(1);
+            }
+            100% {
+                transform: scaleX(0);
+            }
+        }
+        
+        /* Animation des étages qui défilent */
+        @keyframes floorsScroll {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-200%);
+            }
+        }
+        
+        /* Animation de rebond */
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            70% {
+                transform: scale(0.9) rotate(-5deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        
+        /* Animation de pulsation de l'anneau */
+        @keyframes ringPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7),
+                            0 0 20px rgba(37, 99, 235, 0.3),
+                            0 0 40px rgba(102, 126, 234, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 15px rgba(37, 99, 235, 0),
+                            0 0 30px rgba(37, 99, 235, 0.5),
+                            0 0 60px rgba(102, 126, 234, 0.4);
+            }
+        }
+        
+        /* Animation de rotation continue */
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        /* Conteneur du bouton ascenseur */
+        #elevator-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.3s ease;
+        }
+        
+        #elevator-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        #elevator-btn:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* Cabine de l'ascenseur */
+        .elevator-cabin {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4),
+                        0 5px 15px rgba(0, 0, 0, 0.2),
+                        inset 0 2px 10px rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        #elevator-btn:hover .elevator-cabin {
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.6),
+                        0 8px 20px rgba(0, 0, 0, 0.3),
+                        inset 0 2px 15px rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        /* Anneau lumineux autour */
+        .elevator-cabin::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, #2563eb, #10b981, #f59e0b, #ef4444, #764ba2);
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            animation: rotate 3s linear infinite;
+        }
+        
+        #elevator-btn:hover .elevator-cabin::before {
+            opacity: 1;
+        }
+        
+        /* Portes de l'ascenseur */
+        .elevator-doors {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            pointer-events: none;
+        }
+        
+        .door-left, .door-right {
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(30, 64, 175, 0.9) 0%, rgba(37, 99, 235, 0.9) 100%);
+            transition: transform 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .door-left {
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            transform-origin: left;
+        }
+        
+        .door-right {
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            transform-origin: right;
+        }
+        
+        /* Ouverture des portes au survol */
+        #elevator-btn:hover .door-left {
+            transform: translateX(-100%);
+        }
+        
+        #elevator-btn:hover .door-right {
+            transform: translateX(100%);
+        }
+        
+        /* Poignées des portes */
+        .door-left::after, .door-right::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 3px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 2px;
+            transform: translateY(-50%);
+        }
+        
+        .door-left::after {
+            right: 5px;
+        }
+        
+        .door-right::after {
+            left: 5px;
+        }
+        
+        /* Icône flèche */
+        .elevator-arrow {
+            font-size: 28px;
+            color: white;
+            z-index: 1;
+            transition: all 0.3s ease;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        #elevator-btn:hover .elevator-arrow {
+            transform: translateY(-5px);
+            animation: bounceArrow 0.6s ease infinite;
+        }
+        
+        @keyframes bounceArrow {
+            0%, 100% {
+                transform: translateY(-5px);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+        
+        /* Indicateur d'étages qui défilent */
+        .floors-indicator {
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        #elevator-btn:hover .floors-indicator {
+            opacity: 1;
+        }
+        
+        .floor-number {
+            width: 18px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floorsScroll 2s linear infinite;
+        }
+        
+        /* Badge de progression */
+        .progress-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.5),
+                        0 0 0 3px white;
+            animation: ringPulse 2s ease-in-out infinite;
+        }
+        
+        /* Effet de câble d'ascenseur */
+        .elevator-cable {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 20px;
+            background: linear-gradient(to bottom, 
+                        rgba(37, 99, 235, 0) 0%,
+                        rgba(37, 99, 235, 0.5) 50%,
+                        rgba(37, 99, 235, 1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        #elevator-btn:hover .elevator-cable {
+            opacity: 1;
+            animation: cablePull 0.6s ease infinite;
+        }
+        
+        @keyframes cablePull {
+            0%, 100% {
+                height: 20px;
+            }
+            50% {
+                height: 15px;
+            }
+        }
+        
+        /* Lumière intérieure de la cabine */
+        .cabin-light {
+            position: absolute;
+            top: 10px;
+            width: 50px;
+            height: 3px;
+            background: radial-gradient(ellipse at center, 
+                        rgba(255, 255, 255, 0.8) 0%,
+                        rgba(255, 255, 255, 0.4) 50%,
+                        rgba(255, 255, 255, 0) 100%);
+            opacity: 0.6;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            #elevator-btn {
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .elevator-cabin {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .elevator-arrow {
+                font-size: 24px;
+            }
+            
+            .progress-badge {
+                width: 22px;
+                height: 22px;
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Génération du rapport PDF en cours...</h3>
+            <p>Veuillez patienter quelques instants</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <h1><i class="fas fa-clipboard-check me-3"></i>Grille d'évaluation du titre professionnel REMN 2025</h1>
+            <p>Évaluation du passage devant le jury pour feu de circulation Arduino Uno R3 - 31 critères</p>
+        </div>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="container main-container">
+        
+        <!-- Informations Candidat -->
+        <div class="candidate-info">
+            <h2><i class="fas fa-user-graduate me-2"></i>Informations candidat et membres du jury</h2>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="candidateName" style="cursor: pointer;">Nom et prénom du candidat <span style="color: red;">*</span></label>
+                    <input type="text" class="form-control" id="candidateName" placeholder="Ex: Dupont Jean" aria-label="Champ de saisi pour le nom et le prénom du candidat">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="evaluationDate" style="cursor: pointer;">Date de l'évaluation <span style="color: red;">*</span></label>
+                    <input type="date" class="form-control" id="evaluationDate" aria-label="Champ pour la date du jour">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="trainingCenter" style="cursor: pointer;">Centre de formation <span style="color: red;">*</span></label>
+                    <input type="text" class="form-control" id="trainingCenter" placeholder="Ex: MODE 83" aria-label="Champ pour le nom du centre de formation">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="evaluatorName" style="cursor: pointer;">Nom des membres du jury <span style="color: red;">*</span></label>
+                    <input type="text" class="form-control" id="evaluatorName" placeholder="Nom des membres du jury" aria-label="Champ pour le nom des membres du jury">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="d-flex justify-content-between mb-2">
+                <strong>Progression du questionnaire</strong>
+                <span id="progressText">0 / 31 critères évalués</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%" aria-label="Barre de progression des questions posées par les memebres du jury">0%</div>
+            </div>
+        </div>
+        
+        <!-- Evaluation Scale Info -->
+        <div class="evaluation-scale-info">
+            <h3><i class="fas fa-info-circle me-2"></i>Échelle d'évaluation</h3>
+            <div class="scale-items">
+                <div class="scale-item excellent">
+                    <span class="scale-range">>= 90</span>
+                    <span class="scale-label">Excellent - Maîtrise complète</span>
+                </div>
+                <div class="scale-item good">
+                    <span class="scale-range">70-89</span>
+                    <span class="scale-label">Bien - Compétences validées</span>
+                </div>
+                <div class="scale-item insufficient">
+                    <span class="scale-range">50-69</span>
+                    <span class="scale-label">Insuffisant - À retravailler</span>
+                </div>
+                <div class="scale-item non-acquis">
+                    <span class="scale-range">&lt; 50</span>
+                    <span class="scale-label">Non acquis - Reprise nécessaire</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Dashboard -->
+        <div class="stats-dashboard" id="statsDashboard">
+            <h3 class="mb-4"><i class="fas fa-chart-bar me-2"></i>Synthèse de l'évaluation</h3>
+            
+            <!-- Global Appreciation -->
+            <div class="global-appreciation" id="globalAppreciation">
+                <div class="appreciation-content">
+                    <div class="appreciation-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="appreciation-details">
+                        <h4>Appréciation globale</h4>
+                        <div class="appreciation-score">
+                            <span class="score-value" id="globalScore">0</span>
+                            <span class="score-max">/ 100</span>
+                        </div>
+                        <div class="appreciation-label" id="appreciationLabel">
+                            <span class="badge">En attente d'évaluation</span>
+                        </div>
+                        <div class="appreciation-description" id="appreciationDescription">
+                            Complétez l'évaluation pour voir l'appréciation finale
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card excellent">
+                    <div class="icon"><i class="fas fa-star"></i></div>
+                    <div class="value" id="excellentCount">0</div>
+                    <div class="label">Excellent</div>
+                </div>
+                <div class="stat-card good">
+                    <div class="icon"><i class="fas fa-thumbs-up"></i></div>
+                    <div class="value" id="goodCount">0</div>
+                    <div class="label">Bien</div>
+                </div>
+                <div class="stat-card satisfactory">
+                    <div class="icon"><i class="fas fa-check"></i></div>
+                    <div class="value" id="satisfactoryCount">0</div>
+                    <div class="label">Satisfaisant</div>
+                </div>
+                <div class="stat-card insufficient">
+                    <div class="icon"><i class="fas fa-times"></i></div>
+                    <div class="value" id="insufficientCount">0</div>
+                    <div class="label">Insuffisant</div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <canvas id="ratingChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="nav-categories">
+            <div class="container">
+                <nav class="nav nav-pills justify-content-center flex-wrap">
+                    <a class="nav-link active" href="#projet">Projet technique</a>
+                    <a class="nav-link" href="#demarche">Démarche pédagogique</a>
+                    <a class="nav-link" href="#animation">Animation & gestion</a>
+                </nav>
+            </div>
+        </div>
+        
+        <!-- Section 1: Projet technique -->
+        <section id="projet">
+            <div class="section-header">
+                <h2>
+                    <span class="icon"><i class="fas fa-microchip"></i></span>
+                    Projet technique et Arduino
+                </h2>
+            </div>
+            
+            <!-- Question 1 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">1</span>
+                    <div class="question-text">Présentez votre projet en 2 minutes</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q1" id="q1-excellent" value="4">
+                            <label for="q1-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Présentation claire, structurée et captivante</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q1" id="q1-good" value="3">
+                            <label for="q1-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Présentation organisée et complète</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q1" id="q1-satisfactory" value="2">
+                            <label for="q1-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Présentation correcte mais perfectible</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q1" id="q1-insufficient" value="1">
+                            <label for="q1-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Présentation confuse ou incomplète</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q1-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 2 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">2</span>
+                    <div class="question-text">Pourquoi avoir choisi Arduino plutôt qu'une autre technologie ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q2" id="q2-excellent" value="4">
+                            <label for="q2-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Justification pertinente et argumentée</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q2" id="q2-good" value="3">
+                            <label for="q2-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne justification du choix</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q2" id="q2-satisfactory" value="2">
+                            <label for="q2-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Justification basique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q2" id="q2-insufficient" value="1">
+                            <label for="q2-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de justification claire</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q2-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 3 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">3</span>
+                    <div class="question-text">Quels sont les composants essentiels de votre montage ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q3" id="q3-excellent" value="4">
+                            <label for="q3-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Connaissance approfondie des composants</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q3" id="q3-good" value="3">
+                            <label for="q3-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne connaissance des éléments</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q3" id="q3-satisfactory" value="2">
+                            <label for="q3-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Connaissance de base acceptable</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q3" id="q3-insufficient" value="1">
+                            <label for="q3-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Méconnaissance des composants</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q3-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 4 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">4</span>
+                    <div class="question-text">Expliquez le rôle de la résistance dans votre circuit</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q4" id="q4-excellent" value="4">
+                            <label for="q4-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Explication technique précise</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q4" id="q4-good" value="3">
+                            <label for="q4-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne compréhension du principe</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q4" id="q4-satisfactory" value="2">
+                            <label for="q4-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Compréhension basique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q4" id="q4-insufficient" value="1">
+                            <label for="q4-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Incompréhension du concept</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q4-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 5 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">5</span>
+                    <div class="question-text">Comment fonctionne le système de feux tricolores dans votre code ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q5" id="q5-excellent" value="4">
+                            <label for="q5-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Explication logique et détaillée</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q5" id="q5-good" value="3">
+                            <label for="q5-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne explication de la logique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q5" id="q5-satisfactory" value="2">
+                            <label for="q5-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Explication approximative</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q5" id="q5-insufficient" value="1">
+                            <label for="q5-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Explication confuse ou erronée</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q5-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 6 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">6</span>
+                    <div class="question-text">Qu'est-ce qu'une variable dans votre code ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q6" id="q6-excellent" value="4">
+                            <label for="q6-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Définition claire avec exemples</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q6" id="q6-good" value="3">
+                            <label for="q6-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne compréhension du concept</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q6" id="q6-satisfactory" value="2">
+                            <label for="q6-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Compréhension minimale</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q6" id="q6-insufficient" value="1">
+                            <label for="q6-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Concept non maîtrisé</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q6-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 7 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">7</span>
+                    <div class="question-text">Pourquoi utiliser delay() dans votre programme ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q7" id="q7-excellent" value="4">
+                            <label for="q7-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Explication complète et pertinente</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q7" id="q7-good" value="3">
+                            <label for="q7-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne compréhension de l'utilité</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q7" id="q7-satisfactory" value="2">
+                            <label for="q7-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Compréhension partielle</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q7" id="q7-insufficient" value="1">
+                            <label for="q7-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Fonction non comprise</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q7-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 8 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">8</span>
+                    <div class="question-text">Comment testez-vous que votre montage fonctionne correctement ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q8" id="q8-excellent" value="4">
+                            <label for="q8-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Approche méthodique de test</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q8" id="q8-good" value="3">
+                            <label for="q8-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne stratégie de vérification</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q8" id="q8-satisfactory" value="2">
+                            <label for="q8-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Tests de base</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q8" id="q8-insufficient" value="1">
+                            <label for="q8-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Absence de démarche de test</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q8-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 9 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">9</span>
+                    <div class="question-text">Si une LED ne s'allume pas, comment procédez-vous ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q9" id="q9-excellent" value="4">
+                            <label for="q9-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Démarche de dépannage logique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q9" id="q9-good" value="3">
+                            <label for="q9-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne approche de résolution</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q9" id="q9-satisfactory" value="2">
+                            <label for="q9-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Méthode de base</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q9" id="q9-insufficient" value="1">
+                            <label for="q9-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de méthodologie claire</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q9-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 10 -->
+            <div class="eval-card" data-category="projet">
+                <div class="eval-header">
+                    <span class="question-number">10</span>
+                    <div class="question-text">Quelles améliorations pourriez-vous apporter à votre projet ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q10" id="q10-excellent" value="4">
+                            <label for="q10-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Idées innovantes et réalisables</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q10" id="q10-good" value="3">
+                            <label for="q10-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonnes propositions d'amélioration</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q10" id="q10-satisfactory" value="2">
+                            <label for="q10-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Quelques pistes d'amélioration</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q10" id="q10-insufficient" value="1">
+                            <label for="q10-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Aucune proposition pertinente</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q10-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+        <!-- Section 2: Démarche pédagogique -->
+        <section id="demarche">
+            <div class="section-header">
+                <h2>
+                    <span class="icon"><i class="fas fa-chalkboard-teacher"></i></span>
+                    Démarche pédagogique et médiation
+                </h2>
+            </div>
+            
+            <!-- Question 11 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">11</span>
+                    <div class="question-text">Quel est votre public cible pour cet atelier ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q11" id="q11-excellent" value="4">
+                            <label for="q11-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Définition précise du public</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q11" id="q11-good" value="3">
+                            <label for="q11-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne identification du public</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q11" id="q11-satisfactory" value="2">
+                            <label for="q11-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Public identifié de manière générale</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q11" id="q11-insufficient" value="1">
+                            <label for="q11-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Public mal défini</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q11-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 12 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">12</span>
+                    <div class="question-text">Combien de temps dure votre atelier et comment est-il structuré ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q12" id="q12-excellent" value="4">
+                            <label for="q12-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Organisation claire et cohérente</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q12" id="q12-good" value="3">
+                            <label for="q12-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne structure temporelle</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q12" id="q12-satisfactory" value="2">
+                            <label for="q12-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Structure de base acceptable</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q12" id="q12-insufficient" value="1">
+                            <label for="q12-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Structure mal définie</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q12-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 13 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">13</span>
+                    <div class="question-text">Quels sont les objectifs pédagogiques de votre atelier ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q13" id="q13-excellent" value="4">
+                            <label for="q13-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Objectifs clairs et mesurables</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q13" id="q13-good" value="3">
+                            <label for="q13-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Objectifs bien définis</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q13" id="q13-satisfactory" value="2">
+                            <label for="q13-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Objectifs basiques</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q13" id="q13-insufficient" value="1">
+                            <label for="q13-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Objectifs flous ou absents</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q13-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 14 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">14</span>
+                    <div class="question-text">Comment accueillez-vous les participants au début de l'atelier ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q14" id="q14-excellent" value="4">
+                            <label for="q14-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Accueil chaleureux et structuré</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q14" id="q14-good" value="3">
+                            <label for="q14-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne approche d'accueil</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q14" id="q14-satisfactory" value="2">
+                            <label for="q14-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Accueil basique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q14" id="q14-insufficient" value="1">
+                            <label for="q14-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Accueil peu préparé</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q14-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 15 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">15</span>
+                    <div class="question-text">Comment adaptez-vous votre discours selon le niveau des participants ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q15" id="q15-excellent" value="4">
+                            <label for="q15-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Adaptation fine et pertinente</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q15" id="q15-good" value="3">
+                            <label for="q15-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne capacité d'adaptation</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q15" id="q15-satisfactory" value="2">
+                            <label for="q15-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Adaptation minimale</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q15" id="q15-insufficient" value="1">
+                            <label for="q15-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas d'adaptation visible</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q15-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 16 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">16</span>
+                    <div class="question-text">Quelle méthode pédagogique utilisez-vous (démonstrative, active, etc.) ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q16" id="q16-excellent" value="4">
+                            <label for="q16-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Méthodes variées et justifiées</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q16" id="q16-good" value="3">
+                            <label for="q16-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne approche pédagogique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q16" id="q16-satisfactory" value="2">
+                            <label for="q16-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Méthode classique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q16" id="q16-insufficient" value="1">
+                            <label for="q16-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Méthode peu adaptée</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q16-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 17 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">17</span>
+                    <div class="question-text">Comment encouragez-vous la participation et l'entraide ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q17" id="q17-excellent" value="4">
+                            <label for="q17-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Dynamique collaborative forte</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q17" id="q17-good" value="3">
+                            <label for="q17-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne stimulation de groupe</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q17" id="q17-satisfactory" value="2">
+                            <label for="q17-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Encouragement basique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q17" id="q17-insufficient" value="1">
+                            <label for="q17-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Peu de dynamique de groupe</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q17-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 18 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">18</span>
+                    <div class="question-text">Quel support utilisez-vous pour accompagner l'atelier (fiche, vidéo, etc.) ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q18" id="q18-excellent" value="4">
+                            <label for="q18-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Supports variés et de qualité</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q18" id="q18-good" value="3">
+                            <label for="q18-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bons supports pédagogiques</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q18" id="q18-satisfactory" value="2">
+                            <label for="q18-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Supports de base</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q18" id="q18-insufficient" value="1">
+                            <label for="q18-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Supports inadéquats ou absents</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q18-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 19 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">19</span>
+                    <div class="question-text">Comment évaluez-vous la compréhension des participants ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q19" id="q19-excellent" value="4">
+                            <label for="q19-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Évaluation continue et adaptée</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q19" id="q19-good" value="3">
+                            <label for="q19-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bons outils d'évaluation</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q19" id="q19-satisfactory" value="2">
+                            <label for="q19-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Évaluation sommaire</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q19" id="q19-insufficient" value="1">
+                            <label for="q19-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas d'évaluation claire</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q19-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 20 -->
+            <div class="eval-card" data-category="demarche">
+                <div class="eval-header">
+                    <span class="question-number">20</span>
+                    <div class="question-text">Que proposez-vous aux participants qui finissent en avance ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q20" id="q20-excellent" value="4">
+                            <label for="q20-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Extensions pertinentes prévues</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q20" id="q20-good" value="3">
+                            <label for="q20-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonnes activités complémentaires</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q20" id="q20-satisfactory" value="2">
+                            <label for="q20-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Solutions de base</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q20" id="q20-insufficient" value="1">
+                            <label for="q20-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas d'anticipation</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q20-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+        <!-- Section 3: Animation et gestion -->
+        <section id="animation">
+            <div class="section-header">
+                <h2>
+                    <span class="icon"><i class="fas fa-users"></i></span>
+                    Animation et gestion de groupe
+                </h2>
+            </div>
+            
+            <!-- Questions 21 à 31 -->
+            <!-- Question 21 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">21</span>
+                    <div class="question-text">Comment gérez-vous un participant qui ne comprend pas malgré vos explications ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q21" id="q21-excellent" value="4">
+                            <label for="q21-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Approche personnalisée efficace</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q21" id="q21-good" value="3">
+                            <label for="q21-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne gestion de la difficulté</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q21" id="q21-satisfactory" value="2">
+                            <label for="q21-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Réponse adaptative basique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q21" id="q21-insufficient" value="1">
+                            <label for="q21-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de solution alternative</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q21-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 22 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">22</span>
+                    <div class="question-text">Quelle est votre posture d'animateur (autoritaire, facilitateur, etc.) ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q22" id="q22-excellent" value="4">
+                            <label for="q22-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Posture réfléchie et adaptative</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q22" id="q22-good" value="3">
+                            <label for="q22-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne posture d'animation</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q22" id="q22-satisfactory" value="2">
+                            <label for="q22-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Posture acceptable</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q22" id="q22-insufficient" value="1">
+                            <label for="q22-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Posture inadaptée</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q22-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 23 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">23</span>
+                    <div class="question-text">Comment préparez-vous votre salle et votre matériel avant l'atelier ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q23" id="q23-excellent" value="4">
+                            <label for="q23-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Préparation méticuleuse</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q23" id="q23-good" value="3">
+                            <label for="q23-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne organisation logistique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q23" id="q23-satisfactory" value="2">
+                            <label for="q23-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Préparation minimale</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q23" id="q23-insufficient" value="1">
+                            <label for="q23-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Préparation insuffisante</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q23-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 24 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">24</span>
+                    <div class="question-text">Que faites-vous si le matériel tombe en panne pendant l'atelier ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q24" id="q24-excellent" value="4">
+                            <label for="q24-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Plan B solide et réactif</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q24" id="q24-good" value="3">
+                            <label for="q24-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne gestion de crise</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q24" id="q24-satisfactory" value="2">
+                            <label for="q24-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Réaction basique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q24" id="q24-insufficient" value="1">
+                            <label for="q24-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de solution de secours</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q24-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 25 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">25</span>
+                    <div class="question-text">Comment concluez-vous votre atelier ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q25" id="q25-excellent" value="4">
+                            <label for="q25-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Conclusion structurée et motivante</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q25" id="q25-good" value="3">
+                            <label for="q25-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne clôture d'atelier</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q25" id="q25-satisfactory" value="2">
+                            <label for="q25-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Conclusion sommaire</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q25" id="q25-insufficient" value="1">
+                            <label for="q25-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de conclusion claire</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q25-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 26 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">26</span>
+                    <div class="question-text">Quel retour demandez-vous aux participants à la fin ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q26" id="q26-excellent" value="4">
+                            <label for="q26-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Feedback structuré et exploitable</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q26" id="q26-good" value="3">
+                            <label for="q26-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne collecte de retours</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q26" id="q26-satisfactory" value="2">
+                            <label for="q26-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Retours basiques</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q26" id="q26-insufficient" value="1">
+                            <label for="q26-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de demande de feedback</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q26-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 27 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">27</span>
+                    <div class="question-text">Comment valorisez-vous les réussites des participants ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q27" id="q27-excellent" value="4">
+                            <label for="q27-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Valorisation active et motivante</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q27" id="q27-good" value="3">
+                            <label for="q27-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne reconnaissance des réussites</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q27" id="q27-satisfactory" value="2">
+                            <label for="q27-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Valorisation occasionnelle</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q27" id="q27-insufficient" value="1">
+                            <label for="q27-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Peu de valorisation</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q27-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 28 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">28</span>
+                    <div class="question-text">Quelle place donnez-vous à l'autonomie des participants ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q28" id="q28-excellent" value="4">
+                            <label for="q28-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Équilibre guidage/autonomie optimal</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q28" id="q28-good" value="3">
+                            <label for="q28-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne promotion de l'autonomie</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q28" id="q28-satisfactory" value="2">
+                            <label for="q28-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Autonomie limitée</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q28" id="q28-insufficient" value="1">
+                            <label for="q28-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Trop directif ou trop laxiste</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q28-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 29 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">29</span>
+                    <div class="question-text">Pourquoi ne pas avoir choisi un projet plus simple pour des débutants ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q29" id="q29-excellent" value="4">
+                            <label for="q29-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Justification pédagogique solide</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q29" id="q29-good" value="3">
+                            <label for="q29-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne défense du choix</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q29" id="q29-satisfactory" value="2">
+                            <label for="q29-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Justification partielle</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q29" id="q29-insufficient" value="1">
+                            <label for="q29-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Choix peu justifié</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q29-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 30 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">30</span>
+                    <div class="question-text">Arduino, n'est-ce pas déjà dépassé ? Il y a plus moderne...</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q30" id="q30-excellent" value="4">
+                            <label for="q30-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Argumentation convaincante</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q30" id="q30-good" value="3">
+                            <label for="q30-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne défense technique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q30" id="q30-satisfactory" value="2">
+                            <label for="q30-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Arguments de base</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q30" id="q30-insufficient" value="1">
+                            <label for="q30-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de réponse pertinente</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q30-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 31 -->
+            <div class="eval-card" data-category="animation">
+                <div class="eval-header">
+                    <span class="question-number">31</span>
+                    <div class="question-text">Comment gérez-vous un participant perturbateur ?</div>
+                </div>
+                <div class="eval-body">
+                    <div class="rating-options">
+                        <div class="rating-option">
+                            <input type="radio" name="q31" id="q31-excellent" value="4">
+                            <label for="q31-excellent" class="rating-label excellent">
+                                <i class="fas fa-star"></i> Excellent<br>
+                                <small>Stratégie progressive et ferme</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q31" id="q31-good" value="3">
+                            <label for="q31-good" class="rating-label good">
+                                <i class="fas fa-thumbs-up"></i> Bien<br>
+                                <small>Bonne gestion de conflit</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q31" id="q31-satisfactory" value="2">
+                            <label for="q31-satisfactory" class="rating-label satisfactory">
+                                <i class="fas fa-check"></i> Satisfaisant<br>
+                                <small>Approche basique</small>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="q31" id="q31-insufficient" value="1">
+                            <label for="q31-insufficient" class="rating-label insufficient">
+                                <i class="fas fa-times"></i> Insuffisant<br>
+                                <small>Pas de stratégie claire</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <label class="form-label"><i class="fas fa-comment me-2"></i>Commentaires / Observations</label>
+                        <textarea class="form-control" name="q31-comment" placeholder="Notez vos observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+        <!-- Final Comments Section -->
+        <div class="candidate-info mt-5">
+            <h3><i class="fas fa-comments me-2"></i>Commentaires généraux et recommandations</h3>
+            <div class="mb-3">
+                <label class="form-label" for="strengthsComment" style="cursor: pointer;"><strong>Points forts du candidat</strong></label>
+                <textarea class="form-control" id="strengthsComment" rows="4" placeholder="Notez les points forts observés..."></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="improvementComment" style="cursor: pointer;"><strong>Axes d'amélioration</strong></label>
+                <textarea class="form-control" id="improvementComment" rows="4" placeholder="Notez les axes d'amélioration..."></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="finalRecommendation" style="cursor: pointer;"><strong>Recommandation finale</strong></label>
+                <select class="form-select" id="finalRecommendation">
+                    <option value="">-- Sélectionnez une recommandation --</option>
+                    <option value="Admis +">✅ Admis +</option>
+                    <option value="Admis">✅ Admis</option>
+                    <option value="Admis -">⚠️ Admis -</option>
+                    <option value="Recalé">❌ Recalé</option>
+                </select>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <p class="mb-2">
+                <i class="fas fa-graduation-cap me-2"></i>
+                <strong>Grille d'évaluation titre professionnel REMN 2025 - MODE 83</strong>
+            </p>
+            <p class="mb-0">
+                <i class="fas fa-heart me-2"></i>
+                Créé pour garantir une évaluation équitable et transparente
+            </p>
+        </div>
+    </div>
+    
+    <!-- Fixed Action Buttons -->
+    <div class="action-buttons-fixed">
+        <button class="action-btn generate-pdf" onclick="generatePDF()" title="Générer le rapport PDF">
+            <i class="fas fa-file-pdf me-2"></i> PDF
+        </button>
+        <!-- <button class="action-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Haut de page">
+            <i class="fas fa-arrow-up"></i>
+        </button> -->
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Initialiser les graphiques
+        let ratingChart, categoryChart;
+        
+        // Définir la date par défaut
+        document.getElementById('evaluationDate').valueAsDate = new Date();
+        
+        // Mise à jour des progrès et des statistiques
+        function updateStats() {
+            const totalQuestions = 31;
+            const maxScore = totalQuestions * 4; // 124 points max
+            let answeredCount = 0;
+            let excellentCount = 0;
+            let goodCount = 0;
+            let satisfactoryCount = 0;
+            let insufficientCount = 0;
+            let totalScore = 0;
+            
+            // Nombre de questions répondues et d'évaluations
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    answeredCount++;
+                    const card = document.querySelector(`input[name="q${i}"]`).closest('.eval-card');
+                    card.classList.add('evaluated');
+                    
+                    const value = parseInt(selected.value);
+                    totalScore += value;
+                    
+                    switch(value) {
+                        case 4: excellentCount++; break;
+                        case 3: goodCount++; break;
+                        case 2: satisfactoryCount++; break;
+                        case 1: insufficientCount++; break;
+                    }
+                }
+            }
+            
+            // Calculer un pourcentage
+            const percentage = answeredCount > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+            
+            // Mise à jour de la barre de progression 
+            const progress = (answeredCount / totalQuestions) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+            document.getElementById('progressText').textContent = `${answeredCount} / ${totalQuestions} critères évalués`;
+            
+            // Mises à jour des fiches de statistiques 
+            document.getElementById('excellentCount').textContent = excellentCount;
+            document.getElementById('goodCount').textContent = goodCount;
+            document.getElementById('satisfactoryCount').textContent = satisfactoryCount;
+            document.getElementById('insufficientCount').textContent = insufficientCount;
+            
+            // Mise à jour du score global et de l'appréciation
+            updateGlobalAppreciation(percentage, answeredCount === totalQuestions);
+            
+            // Mettre à jour les graphiques
+            updateCharts(excellentCount, goodCount, satisfactoryCount, insufficientCount);
+        }
+        
+        // Mise à jour de l'appréciation globale basée sur le score
+        function updateGlobalAppreciation(percentage, isComplete) {
+            const scoreElement = document.getElementById('globalScore');
+            const labelElement = document.getElementById('appreciationLabel');
+            const descriptionElement = document.getElementById('appreciationDescription');
+            const appreciationBox = document.getElementById('globalAppreciation');
+            
+            scoreElement.textContent = percentage;
+            
+            if (!isComplete) {
+                labelElement.innerHTML = '<span class="badge">En attente d\'évaluation</span>';
+                descriptionElement.textContent = 'Complétez l\'évaluation pour voir l\'appréciation finale';
+                appreciationBox.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            } else {
+                let badgeClass = '';
+                let labelText = '';
+                let description = '';
+                let gradient = '';
+                
+                if (percentage >= 90) {
+                    badgeClass = 'excellent';
+                    labelText = 'Excellent - Maîtrise complète';
+                    description = '🎉 Performance exceptionnelle ! Le candidat démontre une maîtrise complète de toutes les compétences évaluées.';
+                    gradient = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+                } else if (percentage >= 70) {
+                    badgeClass = 'good';
+                    labelText = 'Bien - Compétences validées';
+                    description = '✅ Très bon niveau ! Les compétences sont validées et le candidat peut poursuivre son parcours.';
+                    gradient = 'linear-gradient(135deg, #17a2b8 0%, #20c997 100%)';
+                } else if (percentage >= 50) {
+                    badgeClass = 'insufficient';
+                    labelText = 'Insuffisant - À retravailler';
+                    description = '⚠️ Des points nécessitent d\'être retravaillés. Un accompagnement complémentaire est recommandé.';
+                    gradient = 'linear-gradient(135deg, #ffc107 0%, #fd7e14 100%)';
+                } else {
+                    badgeClass = 'non-acquis';
+                    labelText = 'Non acquis - Reprise nécessaire';
+                    description = '❌ Les compétences ne sont pas suffisamment acquises. Une reprise du parcours est nécessaire.';
+                    gradient = 'linear-gradient(135deg, #dc3545 0%, #e83e8c 100%)';
+                }
+                
+                labelElement.innerHTML = `<span class="badge ${badgeClass}">${labelText}</span>`;
+                descriptionElement.textContent = description;
+                appreciationBox.style.background = gradient;
+            }
+        }
+        
+        // Initialiser les graphiques
+        function initCharts() {
+            // Tableau de répartition des notes
+            const ratingCtx = document.getElementById('ratingChart').getContext('2d');
+            ratingChart = new Chart(ratingCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Excellent', 'Bien', 'Satisfaisant', 'Insuffisant'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#28a745', '#17a2b8', '#ffc107', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Répartition des évaluations'
+                        }
+                    }
+                }
+            });
+            
+            // Tableau de performance par catégorie
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Projet technique', 'Démarche pédagogique', 'Animation & gestion'],
+                    datasets: [{
+                        label: 'Score moyen',
+                        data: [0, 0, 0],
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Performance par catégorie'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Mettre à jour les graphiques avec les nouvelles données
+        function updateCharts(excellent, good, satisfactory, insufficient) {
+            // Mise à jour du tableau des notes
+            ratingChart.data.datasets[0].data = [excellent, good, satisfactory, insufficient];
+            ratingChart.update();
+            
+            // Calculer les moyennes par catégorie
+            const categories = ['projet', 'demarche', 'animation'];
+            const categoryScores = categories.map(cat => {
+                const cards = document.querySelectorAll(`.eval-card[data-category="${cat}"]`);
+                let total = 0;
+                let count = 0;
+                cards.forEach(card => {
+                    const radio = card.querySelector('input[type="radio"]:checked');
+                    if (radio) {
+                        total += parseInt(radio.value);
+                        count++;
+                    }
+                });
+                return count > 0 ? (total / count).toFixed(2) : 0;
+            });
+            
+            categoryChart.data.datasets[0].data = categoryScores;
+            categoryChart.update();
+        }
+        
+        // Ajouter des écouteurs d'événements à tous les boutons radio
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', updateStats);
+        });
+        
+        // Défilement fluide pour la navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offset = 100;
+                    const targetPosition = target.offsetTop - offset;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Mettre à jour le lien de navigation actif
+                    document.querySelectorAll('.nav-categories .nav-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                }
+            });
+        });
+        
+        // Mise à jour de la navigation active au défilement
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const scrollPos = window.scrollY + 150;
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.offsetHeight;
+                const sectionId = section.getAttribute('id');
+                
+                if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+                    document.querySelectorAll('.nav-categories .nav-link').forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${sectionId}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Générer un rapport en format PDF
+        async function generatePDF() {
+            // Vérifiez que toutes les questions ont reçu une réponse.
+            const totalQuestions = 31;
+            let answeredCount = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (document.querySelector(`input[name="q${i}"]:checked`)) {
+                    answeredCount++;
+                }
+            }
+            
+            if (answeredCount < totalQuestions) {
+                alert(`⚠️ Attention : Vous n'avez évalué que ${answeredCount} critères sur ${totalQuestions}.\nVeuillez compléter toutes les évaluations avant de générer le rapport PDF.`);
+                return;
+            }
+            
+            // Vérifier les informations du candidat
+            const candidateName = document.getElementById('candidateName').value;
+            if (!candidateName) {
+                alert('⚠️ Veuillez saisir le nom du candidat avant de générer le rapport.');
+                return;
+            }
+            
+            // Afficher la superposition de chargement
+            document.getElementById('loadingOverlay').classList.add('active');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // Configuration PDF
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const margin = 20;
+                let yPos = margin;
+                
+                // Fonction d'assistance pour ajouter une nouvelle page
+                function addNewPage() {
+                    pdf.addPage();
+                    yPos = margin;
+                }
+                
+                // Fonction auxiliaire permettant de vérifier si une nouvelle page est nécessaire
+                function checkPageBreak(neededSpace) {
+                    if (yPos + neededSpace > pageHeight - margin) {
+                        addNewPage();
+                        return true;
+                    }
+                    return false;
+                }
+                
+                // Titre de la page
+                pdf.setFillColor(102, 126, 234);
+                pdf.rect(0, 0, pageWidth, 60, 'F');
+                
+                pdf.setTextColor(255, 255, 255);
+                pdf.setFontSize(28);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('RAPPORT D\'ÉVALUATION', pageWidth / 2, 25, { align: 'center' });
+                
+                pdf.setFontSize(18);
+                pdf.setFont(undefined, 'normal');
+                pdf.text('Titre professionnel REMN 2025', pageWidth / 2, 40, { align: 'center' });
+                pdf.text('Responsable d\'Espace de Médiation Numérique', pageWidth / 2, 50, { align: 'center' });
+                
+                // Informations du czndidat
+                yPos = 80;
+                pdf.setTextColor(0, 0, 0);
+                pdf.setFontSize(16);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('INFORMATIONS DU CANDIDAT', margin, yPos);
+                
+                yPos += 10;
+                pdf.setFontSize(12);
+                pdf.setFont(undefined, 'normal');
+                
+                // Convertir la date au format français
+                const dateValue = document.getElementById('evaluationDate').value;
+                const dateFormatted = dateValue ? new Date(dateValue).toLocaleDateString('fr-FR') : '';
+
+const candidateInfo = [
+    { label: 'Nom et Prénom', value: document.getElementById('candidateName').value },
+    { label: 'Date d\'évaluation', value: dateFormatted },
+    { label: 'Centre de formation', value: document.getElementById('trainingCenter').value },
+    { label: 'Évaluateur', value: document.getElementById('evaluatorName').value }
+];
+                
+                candidateInfo.forEach(info => {
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text(info.label + ' :', margin, yPos);
+                    pdf.setFont(undefined, 'normal');
+                    pdf.text(info.value || 'Non renseigné', margin + 50, yPos);
+                    yPos += 8;
+                });
+                
+                // Résumé statistique
+                yPos += 10;
+                checkPageBreak(80);
+                
+                pdf.setFontSize(16);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('SYNTHÈSE DE L\'ÉVALUATION', margin, yPos);
+                
+                yPos += 10;
+                pdf.setFontSize(12);
+                
+                // Calculer les totaux
+                let excellentCount = parseInt(document.getElementById('excellentCount').textContent);
+                let goodCount = parseInt(document.getElementById('goodCount').textContent);
+                let satisfactoryCount = parseInt(document.getElementById('satisfactoryCount').textContent);
+                let insufficientCount = parseInt(document.getElementById('insufficientCount').textContent);
+                
+                const total = excellentCount + goodCount + satisfactoryCount + insufficientCount;
+                const avgScore = ((excellentCount * 4 + goodCount * 3 + satisfactoryCount * 2 + insufficientCount * 1) / total).toFixed(2);
+                const percentage = ((avgScore / 4) * 100).toFixed(1);
+                
+                // Encadrés récapitulatifs des dessins
+                const boxWidth = (pageWidth - 2 * margin - 15) / 4;
+                const boxHeight = 35;
+                
+                const summaryData = [
+                    { label: 'Excellent', count: excellentCount, color: [40, 167, 69] },
+                    { label: 'Bien', count: goodCount, color: [23, 162, 184] },
+                    { label: 'Satisfaisant', count: satisfactoryCount, color: [255, 193, 7] },
+                    { label: 'Insuffisant', count: insufficientCount, color: [220, 53, 69] }
+                ];
+                
+                summaryData.forEach((item, index) => {
+                    const x = margin + index * (boxWidth + 5);
+                    pdf.setFillColor(...item.color);
+                    pdf.rect(x, yPos, boxWidth, boxHeight, 'F');
+                    
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.setFontSize(24);
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text(item.count.toString(), x + boxWidth / 2, yPos + 18, { align: 'center' });
+                    
+                    pdf.setFontSize(10);
+                    pdf.setFont(undefined, 'normal');
+                    pdf.text(item.label, x + boxWidth / 2, yPos + 28, { align: 'center' });
+                });
+                
+                yPos += boxHeight + 15;
+                pdf.setTextColor(0, 0, 0);
+                pdf.setFontSize(12);
+                pdf.setFont(undefined, 'bold');
+                pdf.text(`Score moyen : ${avgScore} / 4 (${percentage}%)`, margin, yPos);
+                
+                // Appréciation globale
+                yPos += 10;
+                checkPageBreak(35);
+                
+                // Déterminer l'intitulée de l'appréciation
+                let appreciation = '';
+                let appreciationColor = [0, 0, 0];
+                let appreciationIcon = '';
+                
+                if (percentage >= 90) {
+                    appreciation = 'Excellent - Maîtrise complète';
+                    appreciationColor = [40, 167, 69];
+                    appreciationIcon = '🎉';
+                } else if (percentage >= 70) {
+                    appreciation = 'Bien - Compétences validées';
+                    appreciationColor = [23, 162, 184];
+                    appreciationIcon = '✅';
+                } else if (percentage >= 50) {
+                    appreciation = 'Insuffisant - À retravailler';
+                    appreciationColor = [255, 193, 7];
+                    appreciationIcon = '⚠️';
+                } else {
+                    appreciation = 'Non acquis - Reprise nécessaire';
+                    appreciationColor = [220, 53, 69];
+                    appreciationIcon = '❌';
+                }
+                
+                // Dessin de la Boîte de remerciement 
+                pdf.setFillColor(...appreciationColor);
+                pdf.roundedRect(margin, yPos, pageWidth - 2 * margin, 25, 3, 3, 'F');
+                
+                pdf.setTextColor(255, 255, 255);
+                pdf.setFontSize(16);
+                pdf.setFont(undefined, 'bold');
+                pdf.text(`${appreciationIcon}  ${appreciation}`, pageWidth / 2, yPos + 16, { align: 'right' });
+                
+                yPos += 30;
+                pdf.setTextColor(0, 0, 0);
+                
+                // Échelle d'évaluation
+                yPos += 5;
+                checkPageBreak(40);
+                
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Échelle d\'évaluation :', margin, yPos);
+                yPos += 7;
+                
+                pdf.setFont(undefined, 'normal');
+                pdf.setFontSize(10);
+                const scaleItems = [
+                    { range: '90-100', label: 'Excellent - Maîtrise complète', color: [40, 167, 69] },
+                    { range: '70-89', label: 'Bien - Compétences validées', color: [23, 162, 184] },
+                    { range: '50-69', label: 'Insuffisant - À retravailler', color: [255, 193, 7] },
+                    { range: '< 50', label: 'Non acquis - Reprise nécessaire', color: [220, 53, 69] }
+                ];
+                
+                scaleItems.forEach(item => {
+                    pdf.setFillColor(...item.color);
+                    pdf.circle(margin + 2, yPos - 1.5, 1.5, 'F');
+                    pdf.setTextColor(0, 0, 0);
+                    pdf.text(`${item.range} : ${item.label}`, margin + 7, yPos);
+                    yPos += 6;
+                });
+                
+                // Performance par catégorie
+                yPos += 15;
+                checkPageBreak(60);
+                
+                pdf.setFontSize(14);
+                pdf.text('PERFORMANCE PAR CATÉGORIE', margin, yPos);
+                yPos += 10;
+                
+                const categories = [
+                    { name: 'Projet technique', id: 'projet' },
+                    { name: 'Démarche pédagogique', id: 'demarche' },
+                    { name: 'Animation & gestion', id: 'animation' }
+                ];
+                
+                categories.forEach(cat => {
+                    const cards = document.querySelectorAll(`.eval-card[data-category="${cat.id}"]`);
+                    let total = 0;
+                    let count = 0;
+                    cards.forEach(card => {
+                        const radio = card.querySelector('input[type="radio"]:checked');
+                        if (radio) {
+                            total += parseInt(radio.value);
+                            count++;
+                        }
+                    });
+                    const avg = count > 0 ? (total / count).toFixed(2) : 0;
+                    const pct = ((avg / 4) * 100).toFixed(0);
+                    
+                    pdf.setFont(undefined, 'normal');
+                    pdf.setFontSize(11);
+                    pdf.text(cat.name, margin, yPos);
+                    
+                    // Tracer une barre de progression
+                    const barWidth = 80;
+                    const barX = pageWidth - margin - barWidth;
+                    pdf.setDrawColor(200, 200, 200);
+                    pdf.rect(barX, yPos - 4, barWidth, 6);
+                    pdf.setFillColor(102, 126, 234);
+                    pdf.rect(barX, yPos - 4, (barWidth * pct) / 100, 6, 'F');
+                    
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text(`${avg} / 4`, barX + barWidth + 5, yPos);
+                    
+                    yPos += 10;
+                });
+                
+                // Évaluation détaillée - Nouvelle page
+                addNewPage();
+                pdf.setFontSize(16);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('ÉVALUATION DÉTAILLÉE', margin, yPos);
+                yPos += 10;
+                
+                // Parcourir toutes les questions
+                for (let i = 1; i <= totalQuestions; i++) {
+                    checkPageBreak(30);
+                    
+                    const radio = document.querySelector(`input[name="q${i}"]:checked`);
+                    const card = document.querySelector(`input[name="q${i}"]`).closest('.eval-card');
+                    const questionText = card.querySelector('.question-text').textContent.trim().replace(/^\d+\s*/, '');
+                    const comment = card.querySelector('textarea').value;
+                    
+                    if (radio) {
+                        const rating = radio.nextElementSibling.textContent.split('\n')[0].trim();
+                        
+                        // Numéro et titre de la question
+                        pdf.setFontSize(11);
+                        pdf.setFont(undefined, 'bold');
+                        pdf.setTextColor(102, 126, 234);
+                        pdf.text(`${i}.`, margin, yPos);
+                        
+                        pdf.setTextColor(0, 0, 0);
+                        const lines = pdf.splitTextToSize(questionText, pageWidth - margin * 2 - 10);
+                        pdf.text(lines, margin + 6, yPos);
+                        yPos += lines.length * 5;
+                        
+                        // Notation
+                        pdf.setFontSize(10);
+                        pdf.setFont(undefined, 'bold');
+                        
+                        // Évaluation par code couleur
+                        if (rating.includes('Excellent')) {
+                            pdf.setTextColor(40, 167, 69);
+                        } else if (rating.includes('Bien')) {
+                            pdf.setTextColor(23, 162, 184);
+                        } else if (rating.includes('Satisfaisant')) {
+                            pdf.setTextColor(255, 193, 7);
+                        } else {
+                            pdf.setTextColor(220, 53, 69);
+                        }
+                        
+                        pdf.text(`✓ ${rating}`, margin + 6, yPos);
+                        yPos += 6;
+                        
+                        // Commentaire si disponible
+                        if (comment) {
+                            pdf.setFont(undefined, 'italic');
+                            pdf.setFontSize(9);
+                            pdf.setTextColor(100, 100, 100);
+                            const commentLines = pdf.splitTextToSize(`Commentaire : ${comment}`, pageWidth - margin * 2 - 10);
+                            pdf.text(commentLines, margin + 6, yPos);
+                            yPos += commentLines.length * 4;
+                        }
+                        
+                        yPos += 4;
+                        pdf.setTextColor(0, 0, 0);
+                    }
+                }
+                
+                // Commentaires généraux
+                addNewPage();
+                pdf.setFontSize(16);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('COMMENTAIRES GÉNÉRAUX', margin, yPos);
+                yPos += 10;
+                
+                pdf.setFontSize(11);
+                
+                // Points forts
+                const strengths = document.getElementById('strengthsComment').value;
+                if (strengths) {
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text('Points forts :', margin, yPos);
+                    yPos += 6;
+                    pdf.setFont(undefined, 'normal');
+                    const strengthLines = pdf.splitTextToSize(strengths, pageWidth - margin * 2);
+                    pdf.text(strengthLines, margin, yPos);
+                    yPos += strengthLines.length * 5 + 8;
+                }
+                
+                // Améliorations
+                const improvements = document.getElementById('improvementComment').value;
+                if (improvements) {
+                    checkPageBreak(40);
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text('Axes d\'amélioration :', margin, yPos);
+                    yPos += 6;
+                    pdf.setFont(undefined, 'normal');
+                    const improvementLines = pdf.splitTextToSize(improvements, pageWidth - margin * 2);
+                    pdf.text(improvementLines, margin, yPos);
+                    yPos += improvementLines.length * 5 + 8;
+                }
+                
+                // Recommandation finale
+                checkPageBreak(30);
+                const recommendation = document.getElementById('finalRecommendation').value;
+                if (recommendation) {
+                    pdf.setFillColor(240, 240, 240);
+                    pdf.rect(margin, yPos - 5, pageWidth - 2 * margin, 20, 'F');
+                    
+                    pdf.setFont(undefined, 'bold');
+                    pdf.setFontSize(14);
+                    pdf.text('RÉSULTAT FINAL : ', margin + 5, yPos + 5);
+                    
+                    // Recommandation code couleur
+                    if (recommendation.includes('félicitations') || recommendation === 'Admis') {
+                        pdf.setTextColor(40, 167, 69);
+                    } else if (recommendation.includes('réserve')) {
+                        pdf.setTextColor(255, 193, 7);
+                    } else {
+                        pdf.setTextColor(220, 53, 69);
+                    }
+                    
+                    pdf.text(recommendation, pageWidth / 2, yPos + 5, { align: 'center' });
+                }
+                
+                // Pied de page sur chaque page
+                const pageCount = pdf.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    pdf.setPage(i);
+                    pdf.setFontSize(8);
+                    pdf.setTextColor(150, 150, 150);
+                    pdf.setFont(undefined, 'normal');
+                    pdf.text(`Rapport généré le ${new Date().toLocaleDateString('fr-FR')} - Page ${i}/${pageCount}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+                    pdf.text('Grille d\'évaluation REMN 2025 - MODE 83', margin, pageHeight - 10);
+                }
+                
+                // Enregistrer le PDF
+                const fileName = `Evaluation_REMN_${candidateName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+                pdf.save(fileName);
+                
+                // Masquer la fenêtre de chargement
+                document.getElementById('loadingOverlay').classList.remove('active');
+                
+                // Afficher le message de succès
+                alert('✅ Le rapport PDF a été généré avec succès !');
+                
+            } catch (error) {
+                console.error('Erreur lors de la génération du PDF:', error);
+                document.getElementById('loadingOverlay').classList.remove('active');
+                alert('❌ Une erreur est survenue lors de la génération du PDF. Veuillez réessayer.');
+            }
+        }
+        
+        // Initialiser les graphiques au chargement de la page
+        window.addEventListener('load', () => {
+            initCharts();
+            updateStats();
+        });
+
+        // ========================================
+        // BOUTON RETOUR HAUT DE PAGE - ASCENSEUR
+        // ========================================
+        
+        // Variables pour le bouton ascenseur
+        let elevatorBtn = null;
+        let scrollPercentageBadge = null;
+        
+        // Initialiser le bouton ascenseur après le chargement du DOM
+        function initElevatorButton() {
+            elevatorBtn = document.getElementById('elevator-btn');
+            scrollPercentageBadge = document.getElementById('scroll-percentage');
+            
+            // Écouter le scroll
+            window.addEventListener('scroll', handleElevatorScroll);
+            
+            // Initialiser l'affichage
+            handleElevatorScroll();
+        }
+        
+        // Gérer l'affichage du bouton selon le scroll
+        function handleElevatorScroll() {
+            if (!elevatorBtn || !scrollPercentageBadge) return;
+            
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrollPercent = Math.round((scrollTop / docHeight) * 100);
+            
+            // Afficher le bouton après 300px de scroll
+            if (scrollTop > 300) {
+                elevatorBtn.classList.add('visible');
+            } else {
+                elevatorBtn.classList.remove('visible');
+            }
+            
+            // Mettre à jour le pourcentage
+            scrollPercentageBadge.textContent = scrollPercent + '%';
+        }
+        
+        // Fonction de retour en haut avec effet ascenseur
+        function scrollToTop() {
+            const scrollDuration = 1500; // Durée de l'animation en ms
+            const scrollStep = -window.scrollY / (scrollDuration / 15);
+            
+            const scrollInterval = setInterval(function() {
+                if (window.scrollY !== 0) {
+                    window.scrollBy(0, scrollStep);
+                } else {
+                    clearInterval(scrollInterval);
+                }
+            }, 15);
+            
+            // Effet sonore visuel - vibration du bouton
+            if (elevatorBtn) {
+                elevatorBtn.style.animation = 'none';
+                setTimeout(() => {
+                    elevatorBtn.style.animation = '';
+                }, 10);
+            }
+        }
+        
+        // Initialiser le bouton quand le DOM est prêt
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initElevatorButton);
+        } else {
+            initElevatorButton();
+        }
+    </script>
+
+    <!-- ========================================
+         BOUTON RETOUR HAUT DE PAGE ASCENSEUR
+    ======================================== -->
+    <div id="elevator-btn" onclick="scrollToTop()">
+        <div class="elevator-cable"></div>
+        <div class="elevator-cabin">
+            <div class="cabin-light"></div>
+            <div class="elevator-doors">
+                <div class="door-left"></div>
+                <div class="door-right"></div>
+            </div>
+            <div class="floors-indicator">
+                <div class="floor-number">5</div>
+                <div class="floor-number">4</div>
+                <div class="floor-number">3</div>
+            </div>
+            <i class="fas fa-arrow-up elevator-arrow"></i>
+            <div class="progress-badge" id="scroll-percentage">0%</div>
+        </div>
+    </div>
+</body>
+</html>
